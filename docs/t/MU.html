@@ -1,0 +1,86 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MU — Micron Technology, Inc.</title><style>
+:root{--fg:#1a1a1a;--dim:#6b6b6b;--bg:#fff;--surf:#f7f7f8;--bd:#e3e3e6;
+--good:#1a7f4b;--bad:#b3261e;--warn:#8a6100;--acc:#0b5fff}
+@media(prefers-color-scheme:dark){:root{--fg:#e8e8ea;--dim:#9a9aa2;--bg:#131315;
+--surf:#1c1c1f;--bd:#2c2c31;--good:#5fd39a;--bad:#ff8a80;--warn:#e0b44a;--acc:#7aa2ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,
+"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:1.1rem;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+h3{font-size:.95rem;margin:22px 0 8px;color:var(--dim);text-transform:uppercase;
+letter-spacing:.06em;font-weight:600}
+.sub{color:var(--dim);margin:0 0 20px;font-size:.95rem}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin:12px 0}
+.big{font-size:1.9rem;font-weight:650;letter-spacing:-.02em}
+.tag{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:99px;
+border:1px solid var(--bd);color:var(--dim);margin-right:6px}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0;table-layout:fixed}
+/* il tag XBRL e' lungo: senza questo la tabella sborda */
+td,th{overflow-wrap:anywhere}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+ul{padding-left:20px}li{margin:4px 0}
+.prov{background:var(--surf);border-left:3px solid var(--acc);border-radius:0 10px 10px 0;
+padding:16px 20px;margin:20px 0}
+.prov h2{margin-top:0;border:none;padding:0}
+.fact{color:var(--good);font-weight:600}.assum{color:var(--warn);font-weight:600}
+footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--bd);
+color:var(--dim);font-size:.85rem}
+input[type=search]{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--bd);
+border-radius:8px;background:var(--bg);color:var(--fg);margin:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.row a{padding:6px 12px;border:1px solid var(--bd);border-radius:99px;font-size:.85rem;color:var(--fg)}
+.row a:hover{background:var(--surf);text-decoration:none}
+</style></head><body><div class="wrap">
+<p><a href="../index.html">← tutti i titoli</a></p>
+<h1>MU <span class="dim" style="font-weight:400;font-size:1rem">Micron Technology, Inc.</span></h1>
+<p class="sub">SOPRAVVALUTATA (bassa confidenza)</p>
+
+<div class="card">
+<div class="big">n/d USD</div>
+<div>valore secondo i conti <b>n/d</b>
+(n/d–
+n/d)
+<span class="warn">n/d</span></div>
+</div>
+
+<h2>Segnali (non dipendono dal rendimento richiesto)</h2>
+<p class="sub">Questi sono misure sull'azienda: il fair value cambia col WACC,
+questi no.</p>
+<table><tr><th>Posizione nel ciclo</th><td>picco</td></tr><tr><th>Margine attuale</th><td>63.8%</td></tr><tr><th>Margine normale</th><td>22.0%</td></tr><tr><th>Quanto converte in cassa</th><td>0.55</td></tr><tr><th>Esercizi di storico</th><td>12</td></tr></table>
+
+<h2>Valutazione (dipende dalle ipotesi)</h2>
+<table><tr><td>P/E normalizzato</td><td class='num'>185.60</td></tr><tr><td>DCF 2 stadi</td><td class='num'>164.23</td></tr><tr><td>FCF senza crescita</td><td class='num'>121.12</td></tr><tr><td>P/B giustificato</td><td class='num'><span class='dim'>escluso: troppo distante dagli altri</span></td></tr><tr><td>Graham</td><td class='num'><span class='dim'>escluso: troppo distante dagli altri</span></td></tr></table>
+<h3>Scenari di margine</h3><table><tr><th>Scenario</th><th class='num'>utile per azione</th><th class='num'>valore</th></tr><tr><td>fondo ciclo</td><td class='num'>0.00</td><td class='num'>n/d</td></tr><tr><td>meta&#x27; ciclo</td><td class='num'>25.90</td><td class='num'>168.45</td></tr><tr><td>picco</td><td class='num'>75.10</td><td class='num'>739.35</td></tr></table>
+<h2>Se le ipotesi cambiano</h2><p class='sub'>Righe: crescita assunta. Colonne: rendimento richiesto. Il valore centrale è quello della scheda.</p><table><tr><th>crescita \ rendimento</th><th class='num'>15.0%</th><th class='num'>16.0%</th><th class='num'>16.0%</th></tr><tr><td>17.0%</td><td class='num'>183.36</td><td class='num'>168.45</td><td class='num'>168.45</td></tr><tr><td>20.0%</td><td class='num'>183.36</td><td class='num'>168.45</td><td class='num'>168.45</td></tr><tr><td>20.0%</td><td class='num'>183.36</td><td class='num'>168.45</td><td class='num'>168.45</td></tr></table>
+
+<h2>Cosa non torna</h2><ul><li>EDGAR non fornisce stime: nessun EPS forward</li><li>EPS su ultimo bilancio annuale (trimestrali non disponibili): puo&#x27; essere vecchio di 11 mesi</li><li>base FY: TTM non disponibile per fcf, net_income, revenue</li><li>blocco corrente su base FY (fcf solo FY, net_income solo FY, revenue solo FY): niente TTM parziale, i numeri restano confrontabili fra loro</li><li>piano FMP senza bilanci (HTTP 402): uso edgar</li><li>crescita di default 20.0% = CAGR storico dei ricavi su 12 anni</li><li>WACC al tetto del 16% (CAPM grezzo 16.6% con beta 2.46): il tasso e&#x27; limitato, il fair value e&#x27; probabilmente sottostimato</li><li>margine corrente 2.9x il normalizzato, ma la serie FY non mostra ancora un gradino (manca il 10-K dell&#x27;anno in corso). Il cap sul multiplo e&#x27; attivo (stress 1.00): se e&#x27; un picco ciclico il cap e&#x27; corretto, se e&#x27; un regime nuovo il valore e&#x27; sottostimato. Il test di regime non puo&#x27; distinguerli con i dati disponibili: serve un 10-K in piu&#x27;</li><li>scarto -78% dal prezzo: il verdetto dipende interamente dall&#x27;ipotesi di utile normalizzato (vedi scenari)</li><li>ciclicita&#x27; rilevata dai dati: uso utili normalizzati anche se l&#x27;ipotesi diceva altro</li><li>griglia insensibile alla crescita: al picco il modello ignora deliberatamente g, quindi l&#x27;intervallo riflette solo il WACC (non e&#x27; un errore di calcolo: il caso pessimistico non e&#x27; pessimistico sulla crescita)</li></ul>
+
+<section class="prov">
+<h2>Da dove vengono questi numeri</h2>
+<p class="sub">Nessuna cifra è inventata dal modello: i dati contabili sono
+documenti depositati alla SEC. Le ipotesi sono invece scelte, e sono qui sotto,
+separate.</p>
+
+<h3><span class="fact">Fatti</span> — documenti e date</h3>
+<table><th>Fonte dei bilanci</th><td>SEC EDGAR — CIK 723125</td><tr><th>Esercizi usati</th><td>2015–2026 (12 anni)</td></tr><tr><th>Prezzo</th><td class='dim'>prezzo non pubblicato (i dati di prezzo non sono ridistribuibili)</td></tr><tr><th>Generato</th><td>2026-12-03 · stockwatcher v9</td></tr><tr><th>Base del dato corrente</th><td>FY (periodo chiuso il 2026-09-03)</td></tr></table>
+<h3>Ricavi: anno per anno, quale voce di bilancio</h3><table><tr><th>Esercizio</th><th>Tag XBRL</th><th>Documento</th><th>Depositato</th><th>Nota</th></tr><tr><td>2015</td><td>SalesRevenueNet</td><td>10-K</td><td>2017-10-26</td><td class='dim'>fallback</td></tr><tr><td>2016</td><td>Revenues</td><td>10-K</td><td>2018-10-15</td><td class='dim'>fallback</td></tr><tr><td>2017–2026</td><td>RevenueFromContractWithCustomerExcludingAssessedTax</td><td>10-K</td><td>2019-10-17 → 2026-10-09</td><td class='dim'>voce primaria</td></tr></table>
+
+<h3><span class="assum">Ipotesi</span> — scelte del modello, non dati</h3>
+<p class="sub">Queste cambiano il fair value. Sono dichiarate perché chi legge
+possa contestarle: il rendimento richiesto sposta il risultato del 50% ogni due
+punti percentuali.</p>
+<table><tr><th>Rendimento richiesto (WACC)</th><td>16.0% <span class='dim'>· capm-tetto</span></td></tr><tr><th>Crescita assunta</th><td>20.0% <span class='dim'>· ridotta a 6.0% dal limite di ciclo</span></td></tr><tr><th>Moltiplicatore finale</th><td>12.0</td></tr><tr><th>Margine di sicurezza</th><td>30%</td></tr></table>
+</section>
+
+<footer><p>Stima quantitativa, non raccomandazione di investimento. La confidence e&#x27; un&#x27;euristica, non una probabilita&#x27;.</p>
+<p>Generato da stockwatcher v9 il 2026-12-03.</p></footer>
+</div></body></html>

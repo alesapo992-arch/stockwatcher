@@ -1,0 +1,86 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLTR — Palantir Technologies Inc.</title><style>
+:root{--fg:#1a1a1a;--dim:#6b6b6b;--bg:#fff;--surf:#f7f7f8;--bd:#e3e3e6;
+--good:#1a7f4b;--bad:#b3261e;--warn:#8a6100;--acc:#0b5fff}
+@media(prefers-color-scheme:dark){:root{--fg:#e8e8ea;--dim:#9a9aa2;--bg:#131315;
+--surf:#1c1c1f;--bd:#2c2c31;--good:#5fd39a;--bad:#ff8a80;--warn:#e0b44a;--acc:#7aa2ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,
+"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:1.1rem;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+h3{font-size:.95rem;margin:22px 0 8px;color:var(--dim);text-transform:uppercase;
+letter-spacing:.06em;font-weight:600}
+.sub{color:var(--dim);margin:0 0 20px;font-size:.95rem}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin:12px 0}
+.big{font-size:1.9rem;font-weight:650;letter-spacing:-.02em}
+.tag{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:99px;
+border:1px solid var(--bd);color:var(--dim);margin-right:6px}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0;table-layout:fixed}
+/* il tag XBRL e' lungo: senza questo la tabella sborda */
+td,th{overflow-wrap:anywhere}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+ul{padding-left:20px}li{margin:4px 0}
+.prov{background:var(--surf);border-left:3px solid var(--acc);border-radius:0 10px 10px 0;
+padding:16px 20px;margin:20px 0}
+.prov h2{margin-top:0;border:none;padding:0}
+.fact{color:var(--good);font-weight:600}.assum{color:var(--warn);font-weight:600}
+footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--bd);
+color:var(--dim);font-size:.85rem}
+input[type=search]{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--bd);
+border-radius:8px;background:var(--bg);color:var(--fg);margin:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.row a{padding:6px 12px;border:1px solid var(--bd);border-radius:99px;font-size:.85rem;color:var(--fg)}
+.row a:hover{background:var(--surf);text-decoration:none}
+</style></head><body><div class="wrap">
+<p><a href="../index.html">← tutti i titoli</a></p>
+<h1>PLTR <span class="dim" style="font-weight:400;font-size:1rem">Palantir Technologies Inc.</span></h1>
+<p class="sub"></p>
+
+<div class="card">
+<div class="big">n/d USD</div>
+<div>valore secondo i conti <b>n/d</b>
+(n/d–
+n/d)
+<span class="warn">n/d</span></div>
+</div>
+
+<h2>Segnali (non dipendono dal rendimento richiesto)</h2>
+<p class="sub">Questi sono misure sull'azienda: il fair value cambia col WACC,
+questi no.</p>
+<table><tr><th>Posizione nel ciclo</th><td>storico in perdita</td></tr><tr><th>Margine attuale</th><td>50.3%</td></tr><tr><th>Margine normale</th><td>-26.7%</td></tr><tr><th>Quanto converte in cassa</th><td>0.70</td></tr><tr><th>Esercizi di storico</th><td>8</td></tr></table>
+
+<h2>Valutazione (dipende dalle ipotesi)</h2>
+<table></table>
+
+
+
+<h2>Cosa non torna</h2><ul><li>EDGAR non fornisce stime: nessun EPS forward</li><li>EPS TTM su azioni diluite (base corretta)</li><li>P/B estremo: patrimonio netto poco significativo</li><li>piano FMP senza bilanci (HTTP 402): uso edgar</li><li>crescita di default 20.0% = CAGR storico dei ricavi su 8 anni</li><li>WACC 12.4% = CAPM (rf 4.3% + beta 1.61 x ERP 5.0%): costanti euristiche, non calibrate</li><li>storico con margine mediano non positivo: il regime change non e&#x27; rilevabile dal rapporto (base negativa). Se l&#x27;azienda e&#x27; diventata redditizia, la normalizzazione a mediana piena la azzera: caso non coperto, richiede giudizio umano</li></ul>
+
+<section class="prov">
+<h2>Da dove vengono questi numeri</h2>
+<p class="sub">Nessuna cifra è inventata dal modello: i dati contabili sono
+documenti depositati alla SEC. Le ipotesi sono invece scelte, e sono qui sotto,
+separate.</p>
+
+<h3><span class="fact">Fatti</span> — documenti e date</h3>
+<table><th>Fonte dei bilanci</th><td>SEC EDGAR — CIK 1321655</td><tr><th>Esercizi usati</th><td>2018–2025 (8 anni)</td></tr><tr><th>Prezzo</th><td class='dim'>prezzo non pubblicato (i dati di prezzo non sono ridistribuibili)</td></tr><tr><th>Generato</th><td>2026-12-03 · stockwatcher v9</td></tr><tr><th>Base del dato corrente</th><td>TTM (periodo chiuso il 2026-09-30)</td></tr></table>
+<h3>Ricavi: anno per anno, quale voce di bilancio</h3><table><tr><th>Esercizio</th><th>Tag XBRL</th><th>Documento</th><th>Depositato</th><th>Nota</th></tr><tr><td>2018–2025</td><td>RevenueFromContractWithCustomerExcludingAssessedTax</td><td>10-K</td><td>2021-02-26 → 2026-02-17</td><td class='dim'>voce primaria</td></tr></table>
+
+<h3><span class="assum">Ipotesi</span> — scelte del modello, non dati</h3>
+<p class="sub">Queste cambiano il fair value. Sono dichiarate perché chi legge
+possa contestarle: il rendimento richiesto sposta il risultato del 50% ogni due
+punti percentuali.</p>
+<table><tr><th>Rendimento richiesto (WACC)</th><td>0.0% <span class='dim'>· capm</span></td></tr><tr><th>Crescita assunta</th><td>0.0%</td></tr><tr><th>Moltiplicatore finale</th><td>n/d</td></tr><tr><th>Margine di sicurezza</th><td>0%</td></tr></table>
+</section>
+
+<footer><p>Stima quantitativa, non raccomandazione di investimento. La confidence e&#x27; un&#x27;euristica, non una probabilita&#x27;.</p>
+<p>Generato da stockwatcher v9 il 2026-12-03.</p></footer>
+</div></body></html>

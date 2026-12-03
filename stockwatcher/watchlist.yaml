@@ -1,0 +1,46 @@
+# watchlist.yaml — cosa seguire, con quali ipotesi.
+#
+#   python3 main.py              -> legge questo file
+#   python3 main.py micron       -> risolve il nome
+#   python3 main.py MU --full    -> tabelle complete
+#   python3 main.py --no-overrides -> run baseline, override ignorati
+#
+# I gruppi sono solo un'etichetta per te: l'ordine e' core, ciclici, da_capire,
+# senza duplicati.
+
+core:      [MU, AAPL, MSFT]
+# X (US Steel) non e' piu' un filer SEC: risulta acquisita e l'anagrafica non la
+# contiene piu'. Il resolver lo dice invece di sbagliare ticker.
+ciclici:   [MU, CLF, NUE]
+da_capire: [PLTR, SMCI]
+
+# ---------------------------------------------------------------------------
+# Override: ipotesi persistenti, sempre attive (anche con ticker espliciti).
+# Precedenza: CLI > watchlist > AI > default.
+#
+# Chiavi-ipotesi: eps, mos, growth, wacc, pe, terminal_growth, years, fcf
+# Metadati:       scritto (data), nota (perche')
+#
+# `scritto` serve: quando arriva un 10-K nuovo, un override vecchio continua a
+# dominare il verdetto senza che nessuno se ne ricordi. Il motore avvisa.
+#
+# ATTENZIONE: l'esempio qui sotto e' un segnaposto mio, non una tua tesi.
+# Con eps 6.5 su MU il fair value scende da 279 a 82 (-88% contro -61% del
+# modello): e' 3.4x piu' bearish del modello e, essendo sempre attivo,
+# dominerebbe ogni run. Sostituiscilo con la tua ipotesi, o lascialo commentato.
+#
+# override:
+#   MU:
+#     eps: 6.5
+#     mos: 0.35
+#     scritto: 2026-09-12
+#     nota: "margine mid-cycle 18% su ricavi normalizzati, non FY2026"
+# ---------------------------------------------------------------------------
+override: {}
+
+screener:
+  universo: sp500          # sp500 | lista esplicita | tutti
+  max_candidati: 8
+  max_chiamate_ai: 40
+  notifica: stdout         # stdout | telegram | file
+  shadow: true             # registra le proposte senza notificarle come operative

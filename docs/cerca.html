@@ -1,0 +1,92 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cerca — stockwatcher</title><style>
+:root{--fg:#1a1a1a;--dim:#6b6b6b;--bg:#fff;--surf:#f7f7f8;--bd:#e3e3e6;
+--good:#1a7f4b;--bad:#b3261e;--warn:#8a6100;--acc:#0b5fff}
+@media(prefers-color-scheme:dark){:root{--fg:#e8e8ea;--dim:#9a9aa2;--bg:#131315;
+--surf:#1c1c1f;--bd:#2c2c31;--good:#5fd39a;--bad:#ff8a80;--warn:#e0b44a;--acc:#7aa2ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,
+"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:1.1rem;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+h3{font-size:.95rem;margin:22px 0 8px;color:var(--dim);text-transform:uppercase;
+letter-spacing:.06em;font-weight:600}
+.sub{color:var(--dim);margin:0 0 20px;font-size:.95rem}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin:12px 0}
+.big{font-size:1.9rem;font-weight:650;letter-spacing:-.02em}
+.tag{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:99px;
+border:1px solid var(--bd);color:var(--dim);margin-right:6px}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0;table-layout:fixed}
+/* il tag XBRL e' lungo: senza questo la tabella sborda */
+td,th{overflow-wrap:anywhere}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+ul{padding-left:20px}li{margin:4px 0}
+.prov{background:var(--surf);border-left:3px solid var(--acc);border-radius:0 10px 10px 0;
+padding:16px 20px;margin:20px 0}
+.prov h2{margin-top:0;border:none;padding:0}
+.fact{color:var(--good);font-weight:600}.assum{color:var(--warn);font-weight:600}
+footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--bd);
+color:var(--dim);font-size:.85rem}
+input[type=search]{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--bd);
+border-radius:8px;background:var(--bg);color:var(--fg);margin:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.row a{padding:6px 12px;border:1px solid var(--bd);border-radius:99px;font-size:.85rem;color:var(--fg)}
+.row a:hover{background:var(--surf);text-decoration:none}
+</style></head><body><div class="wrap">
+<p><a href="index.html">← i miei titoli</a></p>
+<h1>Cerca nell'indice</h1>
+<p class="sub">6 titoli analizzati · aggiornato il 2026-12-03</p>
+<input type="search" id="q" placeholder="Ticker, nome o settore…" autofocus>
+<div class="row" id="filtri">
+<a href="#" data-lane="">tutti</a>
+<a href="#" data-lane="opportunita">guadagna meno del solito</a>
+<a href="#" data-lane="da_evitare">guadagna più che mai</a>
+<a href="#" data-lane="compounder">compounder</a>
+</div>
+<p class="sub" id="conta"></p>
+<table><thead><tr><th>Titolo</th><th>Settore</th><th>Configurazione</th>
+<th class="num">margine</th><th class="num">scarto</th></tr></thead>
+<tbody id="righe"></tbody></table>
+<p class="sub">Lo scarto è il fair value contro il prezzo: dipende dal rendimento
+richiesto, quindi non è un giudizio assoluto. La colonna che conta è la
+configurazione di ciclo.</p>
+<footer><p>Dati contabili: SEC EDGAR. Non è una raccomandazione di investimento.</p></footer>
+</div>
+<script>
+const D = [{"t": "LYB", "nome": "", "settore": "Materials", "lane": "opportunita", "config": "margine depresso", "pos": "fondo", "conv": 0.99, "margine": 0.0407, "normale": 0.0959, "prezzo": null, "valore": null, "scarto": null, "domanda": "Il margine attuale e' un fondo ciclico destinato a rientrare, o un nuovo livello strutturale? Verifica la capacita' del settore di assorbire l'offerta in eccesso."}, {"t": "AVY", "nome": "", "settore": "Materials", "lane": "compounder", "config": "compounder stabile", "pos": "metà ciclo", "conv": 1.08, "margine": 0.0756, "normale": 0.0564, "prezzo": null, "valore": null, "scarto": null, "domanda": "La crescita richiede capitale o e' gia' autofinanziata? Verifica se il capex di mantenimento resta sotto il 30% dell'OCF."}, {"t": "LIN", "nome": "", "settore": "Materials", "lane": "compounder", "config": "compounder stabile", "pos": "regime nuovo", "conv": 0.99, "margine": 0.1934, "normale": 0.1938, "prezzo": null, "valore": null, "scarto": null, "domanda": "La crescita richiede capitale o e' gia' autofinanziata? Verifica se il capex di mantenimento resta sotto il 30% dell'OCF."}, {"t": "PKG", "nome": "", "settore": "Materials", "lane": "compounder", "config": "compounder stabile", "pos": "metà ciclo", "conv": 0.88, "margine": 0.074, "normale": 0.0971, "prezzo": null, "valore": null, "scarto": null, "domanda": "La crescita richiede capitale o e' gia' autofinanziata? Verifica se il capex di mantenimento resta sotto il 30% dell'OCF."}, {"t": "PPG", "nome": "", "settore": "Materials", "lane": "compounder", "config": "compounder stabile", "pos": "metà ciclo", "conv": 0.91, "margine": 0.0941, "normale": 0.0839, "prezzo": null, "valore": null, "scarto": null, "domanda": "La crescita richiede capitale o e' gia' autofinanziata? Verifica se il capex di mantenimento resta sotto il 30% dell'OCF."}, {"t": "STLD", "nome": "", "settore": "Materials", "lane": "compounder", "config": "compounder stabile", "pos": "metà ciclo", "conv": 0.73, "margine": 0.0882, "normale": 0.076, "prezzo": null, "valore": null, "scarto": null, "domanda": "La crescita richiede capitale o e' gia' autofinanziata? Verifica se il capex di mantenimento resta sotto il 30% dell'OCF."}];
+let lane = "";
+const q = document.getElementById("q"), righe = document.getElementById("righe");
+const conta = document.getElementById("conta");
+function render() {
+  const s = q.value.trim().toLowerCase();
+  const out = D.filter(d => (!lane || d.lane === lane) &&
+    (!s || (d.t + " " + d.nome + " " + d.settore).toLowerCase().includes(s)));
+  conta.textContent = out.length + " risultati";
+  righe.innerHTML = out.map(d => {
+    // il numero che conta non e' il margine di oggi: e' il confronto con il
+    // normale. "4,1%" da solo non dice niente; "4,1% su 10,0%" dice tutto.
+    const pct = d.margine === null ? "n/d"
+      : (d.margine * 100).toFixed(1) + "%"
+        + (d.normale ? `<span class="dim"> su ${(d.normale * 100).toFixed(1)}%</span>` : "");
+    const sc = d.scarto === null ? "—" : (d.scarto > 0 ? "+" : "") + d.scarto.toFixed(0) + "%";
+    const cls = d.scarto === null ? "" : d.scarto > 10 ? "good" : d.scarto < -10 ? "bad" : "warn";
+    return `<tr><td><a href="t/${d.t}.html"><b>${d.t}</b></a></td>` +
+      `<td class="dim">${d.settore || "—"}</td><td>${d.config || "—"}</td>` +
+      `<td class="num">${pct}</td><td class="num ${cls}">${sc}</td></tr>`;
+  }).join("");
+}
+document.querySelectorAll("#filtri a").forEach(a => a.onclick = e => {
+  e.preventDefault(); lane = a.dataset.lane;
+  document.querySelectorAll("#filtri a").forEach(x => x.style.fontWeight = "");
+  a.style.fontWeight = "700"; render();
+});
+q.addEventListener("input", render);
+render();
+</script></body></html>

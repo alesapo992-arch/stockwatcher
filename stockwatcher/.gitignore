@@ -1,0 +1,12 @@
+# aggiunto da stockwatcher: segreti e cache non vanno versionati
+.env
+.env.*
+!.env.example
+.cache/
+__pycache__/
+*.pyc
+state.db
+*.log
+.yukie/
+report.json
+screener.json
