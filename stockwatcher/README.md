@@ -966,6 +966,29 @@ senza questa guardia il primo `p` le avrebbe pubblicate.
 il repo è pubblico e, se lo è, rimuove prezzi, fair value e scarto senza
 aspettare il flag `--no-prezzi`.
 
+### Se il repository contiene già commit
+
+Un repo creato da GitHub nasce con un README: la sua storia e la tua non hanno
+un antenato comune, e il primo push viene rifiutato con *"fetch first"*. Non è
+un problema di credenziali.
+
+Il programma lo riconosce e **integra da solo**: fetch e rebase, poi ripush. Il
+README di GitHub resta, il sito si aggiunge. Se l'unione va in conflitto (file
+con lo stesso nome e contenuto diverso) **non forza nulla**: annulla il rebase,
+lascia il remoto intatto e propone due strade — unire a mano, oppure
+`--pubblica --forza` per sovrascrivere.
+
+`--forza` usa `--force-with-lease`, che rifiuta se il remoto è cambiato dopo
+l'ultimo fetch: non cancella lavoro altrui alla cieca. Resta una scelta
+esplicita, mai automatica, perché sovrascrive la storia remota.
+
+### Commit fatto ma non pubblicato
+
+Se un push fallisce, il commit resta locale. Al tentativo successivo non c'è
+nulla in staging, e la versione precedente rispondeva *"niente da pubblicare"*
+lasciando il sito fuori da GitHub. Ora controlla anche se HEAD ha commit che il
+remoto non ha, e in quel caso spinge.
+
 **Dove finisce il sito: `docs/`, non `site/`.** GitHub Pages, con *Deploy from a
 branch*, offre solo due cartelle: la radice o `/docs`. Una cartella `/site` non è
 servibile — i file stanno nel repository ma il sito pubblicato dà 404. Per questo
@@ -985,7 +1008,7 @@ python3 fmp_probe.py MU                       # cosa risponde FMP, endpoint per 
 python3 debug.py MU                           # input grezzi + provenienza XBRL per anno
 python3 -m unittest test_models test_cli test_screener test_watch test_pit \
   test_tui test_tui_language test_tui_filtri test_tui_bug test_tui_scheda \
-  test_review test_fonti test_sito  # 364
+  test_review test_fonti test_sito  # 370
 python3 oggi.py                               # cosa guardare oggi, in parole comuni
 python3 main.py MU --full                     # dettaglio (deterministico)
 python3 main.py MU --full --ai                # con il giudizio dell'AI sulle ipotesi

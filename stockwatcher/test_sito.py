@@ -184,6 +184,10 @@ class TestPubblicazione(unittest.TestCase):
                 return 0, "main"
             if a[:3] == ("diff", "--cached", "--quiet"):
                 return 0, ""          # nulla di nuovo
+            if a[:1] == ("ls-remote",):
+                return 0, "abc123\trefs/heads/main"   # il remoto c'e'
+            if a[:2] == ("merge-base", "--is-ancestor"):
+                return 0, ""          # HEAD contiene il remoto: niente da fare
             return 0, ""
 
         vero = E._git
@@ -625,3 +629,114 @@ class TestCartellaPages(unittest.TestCase):
     def test_url_pages_vuoto_senza_repo(self):
         os.environ.pop("GITHUB_REPO", None)
         self.assertEqual(E.url_pages(), "")
+
+
+class TestRemotoDivergente(unittest.TestCase):
+    """Il repo su GitHub puo' avere gia' un commit (README creato dal sito):
+    le due storie non hanno un antenato comune e il push viene rifiutato.
+    Non e' un problema di credenziali."""
+
+    def _gitvero(self, *a, cwd=None):
+        import subprocess
+        p = subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True)
+        return p.returncode, (p.stdout + p.stderr).strip()
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.remoto = self.d / "remoto.git"
+        self._gitvero("init", "-q", "--bare", str(self.remoto))
+        seme = self.d / "seme"
+        self._gitvero("clone", "-q", str(self.remoto), str(seme))
+        for k, v in (("user.email", "t@t.t"), ("user.name", "t")):
+            self._gitvero("config", k, v, cwd=seme)
+        (seme / "README.md").write_text("# qfi-index\n")
+        self._gitvero("add", "-A", cwd=seme)
+        self._gitvero("commit", "-q", "-m", "Initial commit", cwd=seme)
+        self._gitvero("push", "-q", "origin", "HEAD:main", cwd=seme)
+
+        self.locale = self.d / "locale"
+        self.locale.mkdir()
+        self._gitvero("init", "-q", "-b", "main", str(self.locale))
+        for k, v in (("user.email", "t@t.t"), ("user.name", "t")):
+            self._gitvero("config", k, v, cwd=self.locale)
+        self._gitvero("remote", "add", "origin", str(self.remoto), cwd=self.locale)
+
+    def tearDown(self):
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def _env_pulito(self):
+        for k in ("GITHUB_TOKEN", "GITHUB_REPO"):
+            os.environ.pop(k, None)
+
+    def test_riconosce_il_rifiuto_non_ff(self):
+        self.assertTrue(E._e_non_ff(
+            "! [rejected]  HEAD -> main (fetch first)\n"
+            "error: failed to push some refs"))
+        self.assertFalse(E._e_non_ff("fatal: Authentication failed"))
+        self.assertFalse(E._e_non_ff(""))
+
+    def test_unisce_il_commit_iniziale_e_pubblica(self):
+        """Caso reale: repo creato su GitHub con README, poi il primo push."""
+        self._env_pulito()
+        (self.locale / "index.html").write_text("<html>sito</html>")
+        ok, msg = E.pubblica(self.locale, messaggio="primo sito")
+        self.assertTrue(ok, msg)
+        self.assertIn("unito", msg)
+        rc, out = self._gitvero("--git-dir", str(self.remoto),
+                                "ls-tree", "-r", "--name-only", "main")
+        self.assertIn("index.html", out)
+        self.assertIn("README.md", out)      # il lavoro remoto non e' perso
+
+    def test_conflitto_non_forza_e_spiega(self):
+        """Se il remoto ha file diversi dai nostri, non si forza: si spiega."""
+        self._env_pulito()
+        (self.locale / "README.md").write_text("# Il mio progetto\n")
+        ok, msg = E.pubblica(self.locale, messaggio="mio readme")
+        self.assertFalse(ok)
+        self.assertIn("conflitto", msg)
+        self.assertIn("--forza", msg)          # dice come uscirne
+        # il remoto non e' stato toccato
+        rc, out = self._gitvero("--git-dir", str(self.remoto),
+                                "log", "--oneline", "main")
+        self.assertEqual(len(out.splitlines()), 1)
+        # e non resta un rebase aperto
+        self.assertFalse((self.locale / ".git" / "rebase-merge").exists())
+        self.assertFalse((self.locale / ".git" / "rebase-apply").exists())
+
+    def test_forza_sovrascrive(self):
+        """--forza sostituisce la storia remota con la nostra: il README di
+        GitHub sparisce. E' il motivo per cui non e' mai automatico."""
+        self._env_pulito()
+        (self.locale / "README.md").write_text("# Il mio progetto\n")
+        ok, msg = E.pubblica(self.locale, messaggio="mio readme", forza=True)
+        self.assertTrue(ok, msg)
+        # il contenuto remoto ora e' il nostro
+        rc, out = self._gitvero("--git-dir", str(self.remoto),
+                                "show", "main:README.md")
+        self.assertIn("Il mio progetto", out)
+        self.assertNotIn("qfi-index", out)
+
+    def test_commit_locale_non_pushato_viene_spinto(self):
+        """Dopo un push fallito il commit resta locale: al secondo tentativo
+        non deve dire "niente da pubblicare"."""
+        self._env_pulito()
+        (self.locale / "index.html").write_text("<html/>")
+        self._gitvero("add", "-A", cwd=self.locale)
+        self._gitvero("commit", "-q", "-m", "locale", cwd=self.locale)
+        # staging vuoto: sembrerebbe "niente da fare"
+        rc, _ = self._gitvero("diff", "--cached", "--quiet", cwd=self.locale)
+        self.assertEqual(rc, 0)
+        ok, msg = E.pubblica(self.locale, messaggio="x")
+        self.assertTrue(ok, msg)
+        self.assertNotIn("niente da pubblicare", msg)
+        rc, out = self._gitvero("--git-dir", str(self.remoto),
+                                "log", "--oneline", "main")
+        self.assertIn("locale", out)
+
+    def test_niente_da_fare_quando_tutto_e_pushato(self):
+        self._env_pulito()
+        (self.locale / "index.html").write_text("<html/>")
+        E.pubblica(self.locale, messaggio="primo")
+        ok, msg = E.pubblica(self.locale, messaggio="secondo")
+        self.assertTrue(ok)
+        self.assertIn("niente da pubblicare", msg)

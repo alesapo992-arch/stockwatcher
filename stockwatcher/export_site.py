@@ -609,8 +609,116 @@ def visibilita(slug_repo: str) -> str:
     return ""
 
 
+def _ha_commit_da_spingere(repo: Path, ramo: str, tok: str, sl: str) -> bool:
+    """True se HEAD ha commit che il remoto non ha.
+
+    Serve a distinguere "niente e' cambiato" da "il commit c'e' ma il push
+    era fallito": senza questo controllo il secondo tentativo rispondeva
+    "niente da pubblicare" e il sito non arrivava mai su GitHub.
+    """
+    url = url_con_token(sl, tok) if (tok and sl) else "origin"
+    rc, out = _git(repo, "ls-remote", "--heads", url, ramo, timeout=60)
+    if rc != 0:
+        return True          # remoto non leggibile: proviamo comunque a spingere
+    if not out.strip():
+        return True          # ramo assente sul remoto: e' tutto da spingere
+    remoto = out.split()[0]
+    rc, _ = _git(repo, "merge-base", "--is-ancestor", remoto, "HEAD")
+    return rc != 0           # HEAD non contiene il remoto => c'e' da spingere
+
+
+def _spingi(repo: Path, ramo: str, tok: str, sl: str, forza: bool,
+            nota_esclusi: str) -> tuple[bool, str]:
+    """Push, con integrazione del remoto se le storie sono divergenti."""
+    extra = ("--force-with-lease",) if forza else ()
+    if tok and sl:
+        url = url_con_token(sl, tok)
+    else:
+        url = "origin"
+
+    if forza:
+        # --force-with-lease confronta con l'ultima ref remota CONOSCIUTA: se
+        # non ne esiste nessuna (primo push) rifiuta con "stale info". Un fetch
+        # prima del force la popola, e il lease resta una protezione vera: se
+        # qualcuno pusha nel frattempo, il force fallisce invece di cancellare.
+        _git(repo, "fetch", url, ramo, timeout=120)
+
+    rc, out = _git(repo, "push", *extra, url, f"HEAD:{ramo}", timeout=180)
+    if rc == 0:
+        dove = f"https://github.com/{sl}" if sl else "GitHub"
+        return True, f"pubblicato su {dove} ({ramo})" + nota_esclusi
+
+    out = maschera(out)
+    if forza:
+        # con --forza l'utente ha gia' scelto di sovrascrivere: non si tenta
+        # nessuna integrazione, si riporta l'errore
+        return False, (f"sovrascrittura rifiutata: {out}\n"
+                       "Se il remoto e' cambiato dopo il fetch, rilancia.")
+    if _e_non_ff(out):
+        ok2, msg2 = _integra_remoto(repo, ramo, tok, sl)
+        if ok2:
+            return True, msg2 + nota_esclusi
+        return False, msg2
+    consiglio = ("GitHub ha rifiutato il token: controlla che abbia lo scope "
+                 "'repo' (o 'contents: write') e che non sia scaduto."
+                 if "Authentication" in out or "403" in out or "401" in out
+                 else "Controlla il remote e le credenziali:\n  git remote -v")
+    return False, f"push fallito: {out}\n{consiglio}"
+
+
+def _e_non_ff(uscita: str) -> bool:
+    """Il push e' stato rifiutato perche' il remoto ha commit che non abbiamo?"""
+    t = uscita.lower()
+    return ("fetch first" in t or "non-fast-forward" in t
+            or "rejected" in t and "failed to push" in t)
+
+
+def _integra_remoto(repo: Path, ramo: str, tok: str, sl: str) -> tuple[bool, str]:
+    """Unisce il remoto e riprova il push. Mai forzare.
+
+    Il repo su GitHub puo' contenere un commit iniziale (README, licenza) che
+    non esiste in locale: storie senza antenato comune. Si fa fetch e rebase;
+    se il rebase va in conflitto si annulla e si spiega, senza toccare il
+    remoto. Un force push automatico cancellerebbe quel lavoro: non si fa.
+    """
+    if tok and sl:
+        url = url_con_token(sl, tok)
+    else:
+        url = "origin"
+    rc, out = _git(repo, "fetch", url, ramo, timeout=120)
+    if rc != 0:
+        return False, ("il repository remoto ha già dei commit e non riesco a "
+                       f"leggerli: {maschera(out)}")
+
+    # rebase su FETCH_HEAD: mantiene la nostra storia lineare e sopra il remoto
+    rc, out = _git(repo, "rebase", "FETCH_HEAD", timeout=120)
+    if rc != 0:
+        _git(repo, "rebase", "--abort")
+        return False, (
+            "il repository remoto contiene già file diversi dai tuoi (di solito "
+            "il README creato da GitHub) e l'unione automatica va in conflitto.\n"
+            "Due strade:\n"
+            "  1) unisci a mano:  git pull --allow-unrelated-histories\n"
+            "     poi risolvi i file in conflitto e rilancia\n"
+            "  2) sovrascrivi il remoto con il tuo sito:\n"
+            "     python3 export_site.py --pubblica --forza\n"
+            "     (perde ciò che c'è su GitHub, non il tuo lavoro locale)")
+
+    # riprova il push
+    if tok and sl:
+        rc, out = _git(repo, "push", url, f"HEAD:{ramo}", timeout=180)
+    else:
+        rc, out = _git(repo, "push", "origin", ramo, timeout=120)
+    if rc != 0:
+        return False, f"unito il remoto ma il push fallisce ancora: {maschera(out)}"
+    dove = f"https://github.com/{sl}" if sl else "GitHub"
+    return True, (f"unito il commit iniziale del repository e pubblicato su "
+                  f"{dove} ({ramo})")
+
+
 def pubblica(repo: Path, messaggio: str | None = None,
-             branch: str | None = None) -> tuple[bool, str]:
+             branch: str | None = None,
+             forza: bool = False) -> tuple[bool, str]:
     """commit + push del sito. Ritorna (ok, messaggio da mostrare).
 
     Non solleva eccezioni: la TUI deve poter mostrare l'errore senza morire.
@@ -632,10 +740,16 @@ def pubblica(repo: Path, messaggio: str | None = None,
             rc, out = _git(repo, "symbolic-ref", "--short", "HEAD")
             ramo = (out.strip() if rc == 0 and out.strip() else "main")
 
+    tok, sl = token(), slug()
     _git(repo, "add", "-A")
     rc, out = _git(repo, "diff", "--cached", "--quiet")
     if rc == 0:
-        return True, "niente da pubblicare: nessun dato cambiato"
+        # Niente in staging. Ma potrebbero esserci commit locali non ancora
+        # pushati (tipico dopo un push fallito): in quel caso c'e' ancora
+        # qualcosa da pubblicare, ed e' proprio quello che va spedito.
+        if not _ha_commit_da_spingere(repo, ramo, tok, sl):
+            return True, "niente da pubblicare: nessun dato cambiato"
+        return _spingi(repo, ramo, tok, sl, forza, "")
 
     # Guardia: mai committare segreti o cache, nemmeno per errore. Li toglie
     # dallo staging e PROSEGUE: bloccare costringerebbe a premere "p" due volte
@@ -659,21 +773,21 @@ def pubblica(repo: Path, messaggio: str | None = None,
 
     # Push. Se c'e' un token, si usa l'URL autenticato SOLO per questo comando:
     # il remote configurato resta senza credenziali.
-    tok, sl = token(), slug()
-    if tok and sl:
-        rc, out = _git(repo, "push", url_con_token(sl, tok),
-                       f"HEAD:{ramo}", timeout=180)
-    else:
-        rc, out = _git(repo, "push", "origin", ramo, timeout=120)
-    if rc != 0:
-        out = maschera(out)
-        consiglio = ("GitHub ha rifiutato il token: controlla che abbia lo scope "
-                     "'repo' (o 'contents: write') e che non sia scaduto."
-                     if "Authentication" in out or "403" in out or "401" in out
-                     else "Controlla il remote e le credenziali:\n  git remote -v")
-        return False, f"push fallito: {out}\n{consiglio}"
-    dove = f"https://github.com/{sl}" if sl else "GitHub"
-    return True, f"pubblicato su {dove} ({ramo})" + nota_esclusi
+    return _spingi(repo, ramo, tok, sl, forza, nota_esclusi)
+
+    out = maschera(out)
+    if _e_non_ff(out):
+        ok2, msg2 = _integra_remoto(repo, ramo, tok, sl)
+        if ok2:
+            return True, msg2 + nota_esclusi
+        return False, msg2
+    consiglio = ("GitHub ha rifiutato il token: controlla che abbia lo scope "
+                 "'repo' (o 'contents: write') e che non sia scaduto."
+                 if "Authentication" in out or "403" in out or "401" in out
+                 else "Controlla il remote e le credenziali:\n  git remote -v")
+    return False, f"push fallito: {out}\n{consiglio}"
+
+
 
 
 # Cosa NON deve mai finire in un repository, in ordine di gravita'.
@@ -787,6 +901,9 @@ def main(argv=None) -> int:
     p.add_argument("--repo", default=str(BASE), help="cartella del repository git")
     p.add_argument("--setup", action="store_true",
                    help="collega la cartella a GITHUB_REPO (una volta sola)")
+    p.add_argument("--forza", action="store_true",
+                   help="sovrascrive il remoto (--force-with-lease) se il "
+                        "repository contiene già commit diversi dai tuoi")
     p.add_argument("--pubblico", action="store_true",
                    help="toglie i prezzi (obbligatorio se il repo è pubblico)")
     p.add_argument("--tickers", help="lista separata da virgole (default: watchlist)")
@@ -857,7 +974,7 @@ def main(argv=None) -> int:
         print("modalità pubblica: prezzi rimossi")
 
     if a.pubblica:
-        ok, msg = pubblica(Path(a.repo))
+        ok, msg = pubblica(Path(a.repo), forza=a.forza)
         print(("✓ " if ok else "✗ ") + msg)
         return 0 if ok else 1
     return 0

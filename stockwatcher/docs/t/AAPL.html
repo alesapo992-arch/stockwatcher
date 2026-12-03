@@ -45,11 +45,11 @@ border-radius:8px;background:var(--bg);color:var(--fg);margin:8px 0}
 <p class="sub">SOPRAVVALUTATA</p>
 
 <div class="card">
-<div class="big">350.95 USD</div>
+<div class="big">345.20 USD</div>
 <div>valore secondo i conti <b>171.22</b>
 (108.85–
 222.13)
-<span class="bad">-51.2%</span></div>
+<span class="bad">-50.4%</span></div>
 </div>
 
 <h2>Segnali (non dipendono dal rendimento richiesto)</h2>
@@ -62,7 +62,7 @@ questi no.</p>
 <h3>Scenari di margine</h3><table><tr><th>Scenario</th><th class='num'>utile per azione</th><th class='num'>valore</th></tr><tr><td>fondo ciclo</td><td class='num'>6.89</td><td class='num'>160.97</td></tr><tr><td>meta&#x27; ciclo</td><td class='num'>7.71</td><td class='num'>171.22</td></tr><tr><td>picco</td><td class='num'>9.10</td><td class='num'>188.45</td></tr></table>
 <h2>Se le ipotesi cambiano</h2><p class='sub'>Righe: crescita assunta. Colonne: rendimento richiesto. Il valore centrale è quello della scheda.</p><table><tr><th>crescita \ rendimento</th><th class='num'>8.7%</th><th class='num'>9.7%</th><th class='num'>10.7%</th></tr><tr><td>3.7%</td><td class='num'>146.45</td><td class='num'>124.88</td><td class='num'>108.85</td></tr><tr><td>6.7%</td><td class='num'>201.58</td><td class='num'>171.22</td><td class='num'>142.35</td></tr><tr><td>9.7%</td><td class='num'>222.13</td><td class='num'>188.34</td><td class='num'>156.88</td></tr></table>
 
-<h2>Cosa non torna</h2><ul><li>EDGAR non fornisce stime: nessun EPS forward</li><li>EPS su ultimo bilancio annuale (trimestrali non disponibili): puo&#x27; essere vecchio di 11 mesi</li><li>base FY: TTM non disponibile per fcf, net_income, revenue</li><li>blocco corrente su base FY (fcf solo FY, net_income solo FY, revenue solo FY): niente TTM parziale, i numeri restano confrontabili fra loro</li><li>P/B estremo: patrimonio netto poco significativo</li><li>crescita di default 6.7% = CAGR storico dei ricavi su 12 anni</li><li>WACC 9.7% = CAPM (rf 4.3% + beta 1.09 x ERP 5.0%): costanti euristiche, non calibrate</li><li>scarto -51% dal prezzo: il verdetto dipende interamente dall&#x27;ipotesi di utile normalizzato (vedi scenari)</li></ul>
+<h2>Cosa non torna</h2><ul><li>EDGAR non fornisce stime: nessun EPS forward</li><li>EPS su ultimo bilancio annuale (trimestrali non disponibili): puo&#x27; essere vecchio di 11 mesi</li><li>base FY: TTM non disponibile per fcf, net_income, revenue</li><li>blocco corrente su base FY (fcf solo FY, net_income solo FY, revenue solo FY): niente TTM parziale, i numeri restano confrontabili fra loro</li><li>P/B estremo: patrimonio netto poco significativo</li><li>crescita di default 6.7% = CAGR storico dei ricavi su 12 anni</li><li>WACC 9.7% = CAPM (rf 4.3% + beta 1.09 x ERP 5.0%): costanti euristiche, non calibrate</li><li>scarto -50% dal prezzo: il verdetto dipende interamente dall&#x27;ipotesi di utile normalizzato (vedi scenari)</li></ul>
 
 <section class="prov">
 <h2>Da dove vengono questi numeri</h2>
@@ -71,7 +71,7 @@ documenti depositati alla SEC. Le ipotesi sono invece scelte, e sono qui sotto,
 separate.</p>
 
 <h3><span class="fact">Fatti</span> — documenti e date</h3>
-<table><th>Fonte dei bilanci</th><td>SEC EDGAR — CIK 320193</td><tr><th>Esercizi usati</th><td>2015–2026 (12 anni)</td></tr><tr><th>Prezzo</th><td>350.95 USD</td></tr><tr><th>Generato</th><td>2026-12-03 · stockwatcher v9</td></tr><tr><th>Base del dato corrente</th><td>FY (periodo chiuso il 2026-09-26)</td></tr></table>
+<table><th>Fonte dei bilanci</th><td>SEC EDGAR — CIK 320193</td><tr><th>Esercizi usati</th><td>2015–2026 (12 anni)</td></tr><tr><th>Prezzo</th><td>345.20 USD</td></tr><tr><th>Generato</th><td>2026-12-03 · stockwatcher v9</td></tr><tr><th>Base del dato corrente</th><td>FY (periodo chiuso il 2026-09-26)</td></tr></table>
 <h3>Ricavi: anno per anno, quale voce di bilancio</h3><table><tr><th>Esercizio</th><th>Tag XBRL</th><th>Documento</th><th>Depositato</th><th>Nota</th></tr><tr><td>2015</td><td>SalesRevenueNet</td><td>10-K</td><td>2017-11-03</td><td class='dim'>fallback</td></tr><tr><td>2016</td><td>Revenues</td><td>10-K</td><td>2018-11-05</td><td class='dim'>fallback</td></tr><tr><td>2017–2026</td><td>RevenueFromContractWithCustomerExcludingAssessedTax</td><td>10-K</td><td>2019-10-31 → 2026-11-03</td><td class='dim'>voce primaria</td></tr></table>
 
 <h3><span class="assum">Ipotesi</span> — scelte del modello, non dati</h3>
